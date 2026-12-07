@@ -90,9 +90,50 @@ network-inspector/
 - A sonda só entende TLS; para outros protocolos ela tenta ler um banner de texto simples.
 - A varredura é síncrona: a página espera até ela terminar.
 
-## Estudo de caso
+## Estudo de caso: a porta 853 do meu iPhone
 
-Ao escanear um iPhone da própria rede, a porta 853 (DNS sobre TLS) apareceu aberta. A sonda mostrou um certificado autoassinado com o nome `com.apple.dnssd-proxy`, o que indica um serviço nativo da Apple. O processo (revisar configurações do aparelho, reiniciar, sondar e correlacionar as evidências) foi o ponto de partida deste projeto.
+O NScanner_Python nasceu como exercício de estudo, mas ganhou novas funções depois de uma descoberta real: ao escanear um iPhone da minha própria rede, a porta 853 apareceu aberta. Esta seção conta como investiguei.
+
+### O ponto de partida
+
+A porta 853 é a porta padrão do DNS sobre TLS (consultas de DNS criptografadas). Eu não tinha VPN, app de DNS nem bloqueador de anúncios instalado no aparelho, então o resultado me pareceu estranho. Como comparação, o scan do meu computador (Windows) mostrou apenas as portas 135 e 445, esperadas nesse sistema.
+
+### Como investiguei
+
+1. **Configurações do aparelho:** sem VPN conectada, sem perfil de configuração instalado e com o DNS em modo Automático.
+2. **Conferência do alvo:** o IP escaneado era mesmo o do iPhone.
+3. **Reinício sem apps abertos:** a porta continuou aberta, o que descartou um app em segundo plano.
+4. **Sonda TLS:** criei um script que conecta na porta e mostra o certificado do serviço. A primeira tentativa deu timeout porque o iPhone estava fora da rede naquele momento. Depois de reconectá-lo, a sonda respondeu.
+
+### O que a sonda mostrou
+
+- Responde TLS 1.3, com certificado **autoassinado**.
+- Assunto do certificado: `com.apple.dnssd-proxy`, da Apple Inc. (unidade Networking).
+- Validade de um ano, com emissão recente.
+
+### Conclusão e riscos
+
+O conjunto das evidências é coerente com um serviço nativo da Apple de descoberta de serviços na rede (DNS-SD). Um certificado autoassinado sozinho não prova a identidade do dono, e não confirmei na documentação oficial da Apple por que o aparelho mantém esse serviço ativo. Por isso trato a conclusão como provável, e não como certa.
+
+O risco avaliado é baixo para uma rede doméstica: o IP é privado, então, pelo IPv4, só aparelhos no mesmo Wi-Fi alcançam a porta. Os pontos de atenção são uma falha no próprio serviço, o vazamento de informações sobre o aparelho e a rede, e o IPv6 (se o firewall do roteador estiver desativado, o serviço poderia ficar exposto). Não verifiquei o IPv6.
+
+### O que a investigação gerou no projeto
+
+- A **sonda TLS** e o botão **Investigar** do painel.
+- Os **selos de alerta** (esperada, atenção, incomum), com a ressalva de que são uma estimativa pelo número da porta, e não um veredito.
+
+### O que aprendi
+
+- Um resultado isolado não responde nada: foi preciso cruzar configurações, reinício e certificado.
+- Antes de interpretar um resultado estranho, vale confirmar se o alvo estava mesmo online.
+- As ferramentas dão pistas, e a conclusão vem da análise de quem as usa.
+
+### Limitações da investigação
+
+- Não repeti o scan com o iPhone desconectado para descartar de vez um falso positivo.
+- Não comparei com outro aparelho Apple.
+
+> Projeto de estudo desenvolvido com apoio de IA (Claude). O uso das ferramentas e a investigação foram feitos por mim, apenas em rede e aparelhos meus.
 
 ## Roadmap
 

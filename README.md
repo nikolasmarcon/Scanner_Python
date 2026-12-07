@@ -22,8 +22,8 @@ Requisito: Python 3.11 ou mais novo.
 
 ```bash
 # 1. Baixe o projeto e entre na pasta
-git clone https://github.com/SEU-USUARIO/network-inspector.git
-cd network-inspector
+git clone https://github.com/nikolasmarcon/Scanner_Python.git
+cd Scanner_Python
 
 # 2. (Recomendado) crie um ambiente virtual
 python -m venv .venv
